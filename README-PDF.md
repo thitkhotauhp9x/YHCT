@@ -7,8 +7,7 @@ The repository contains two independent LaTeX documents:
 | `main.tex` | pdfLaTeX | `build/YHCT-main.pdf` |
 | `dshd/main.tex` | XeLaTeX | `build/YHCT-acupuncture-points.pdf` |
 
-Both documents are compiled inside the same Docker image. The primary document
-does not use an external BibTeX database.
+Both documents are compiled inside the same Docker image.
 
 ## Requirements
 

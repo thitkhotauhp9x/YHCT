@@ -106,7 +106,7 @@ def main() -> int:
         return 2
     tex_source = tex_file.read_text(encoding="utf-8")
     references = re.findall(
-        r"\\\\includegraphics(?:\\[[^\\]]*\\])?\\s*\\{([^}]+)\\}", tex_source
+        r"\\includegraphics(?:\[[^\]]*\])?\s*\{([^}]+)\}", tex_source
     )
     image_paths = []
     for reference in dict.fromkeys(references):

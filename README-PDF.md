@@ -1,7 +1,13 @@
-# Build YHCT PDF
+# YHCT PDF build
 
-The publication entry point is `main.tex`. The document is compiled with
-XeLaTeX inside Docker.
+The repository contains two independent LaTeX documents:
+
+| Source | Engine | Output |
+|---|---|---|
+| `main.tex` | pdfLaTeX + BibTeX | `build/YHCT-main.pdf` |
+| `dshd/main.tex` | XeLaTeX | `build/YHCT-acupuncture-points.pdf` |
+
+Both documents are compiled inside the same Docker image.
 
 ## Requirements
 
@@ -15,23 +21,25 @@ docker compose build
 docker compose run --rm pdf
 ```
 
-The output is `build/main.pdf` and remains on the host because the repository
-is mounted into the container.
+PDFs and build logs are written to the host repository under `build/`.
 
-## Publish a version
+## Publish a release
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Pushing a `v*` tag triggers GitHub Actions. The workflow builds and validates
-the PDF in Docker, uploads a workflow artifact, and attaches `main.pdf` to a
-GitHub Release. A manual workflow run uploads an artifact without publishing
-a Release.
+A push to `main` runs the build and uploads a downloadable workflow artifact.
+Pushing a `v*` tag additionally creates a GitHub Release containing both PDFs.
+
+## Bibliography
+
+`sample.bib` is the BibTeX database referenced by `main.tex`. Add BibTeX
+entries there when citations are added to the primary document.
 
 ## Notes
 
-- The current entry point is `main.tex`, not `dshd/main.tex`.
-- Add bibliography entries to `sample.bib` when references are available.
-- Update the Docker command and workflow together if the entry point changes.
+The two documents intentionally use different engines: the primary source uses
+the pdfLaTeX toolchain, while `dshd/main.tex` uses `fontspec` and therefore
+requires XeLaTeX.

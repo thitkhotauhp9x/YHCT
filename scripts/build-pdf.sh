@@ -82,10 +82,11 @@ optimize_pdf() {
   optimized_size="$(stat -c '%s' "$optimized")"
   if (( optimized_size < original_size )); then
     mv "$optimized" "$pdf"
-    printf '    Reduced: %s -> %s bytes (%.1f%% smaller)\n' \
+    local reduction_tenths
+    reduction_tenths="$(( (original_size - optimized_size) * 1000 / original_size ))"
+    printf '    Reduced: %s -> %s bytes (%d.%d%% smaller)\n' \
       "$original_size" "$optimized_size" \
-      "$(( (original_size - optimized_size) * 1000 / original_size ))" |
-      awk '{printf "%s %s %s %s %s %.1f%%\n", $1,$2,$3,$4,$5,$6/10}'
+      "$((reduction_tenths / 10))" "$((reduction_tenths % 10))"
   else
     rm -f "$optimized"
     echo "    Kept original: optimized output was not smaller."

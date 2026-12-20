@@ -4,3 +4,26 @@ videos/daudau.1.mp4
 videos/bsp.all.mp4
 videos/sciatica/all/sciatica.all.mp4
 videos/thuthuatvungdau.mp4
+
+# LaTeX build artifacts
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+*.bcf
+*.run.xml
+
+# Local OS files
+.DS_Store

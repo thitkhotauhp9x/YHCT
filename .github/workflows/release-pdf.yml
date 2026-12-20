@@ -53,6 +53,7 @@ jobs:
             build/YHCT-main.pdf
             build/YHCT-acupuncture-points.pdf
             build/*-metadata.txt
+            build/icc-normalization.log
           if-no-files-found: error
           retention-days: 30
 

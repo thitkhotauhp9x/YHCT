@@ -59,12 +59,11 @@ Pushing a `v*` tag additionally creates a GitHub Release containing both PDFs.
 ## Notes
 
 The two documents intentionally use different engines: the primary source uses
-the pdfLaTeX toolchain, while `dshd/main.tex` uses XeLaTeX with `fontspec` and
-`xeCJK`. The Docker image installs Noto CJK fonts and configures Noto Serif CJK SC
-as the Chinese fallback so Han characters are embedded instead of silently omitted.
-The build fails if XeLaTeX reports missing glyphs, if representative Chinese text
-cannot be extracted from the generated PDF, or if the PDF driver reports duplicate
-page/figure destinations. It also fails on out-of-page link annotation warnings.
+the pdfLaTeX toolchain, while `dshd/main.tex` uses XeLaTeX. Han characters are
+intentionally excluded from the LaTeX source; names are represented with Vietnamese
+text and Latin transliterations. The build fails if XeLaTeX reports missing glyphs,
+or if the PDF driver reports duplicate page/figure destinations or out-of-page
+link annotation warnings.
 The title page uses unnumbered page numbering so its hidden page anchor cannot collide
 with page 1 of the table of contents. Hyperref is loaded after the other packages so
 its link and caption hooks are applied to the final package configuration.

@@ -7,7 +7,9 @@ The repository contains two independent LaTeX documents:
 | `main.tex` | pdfLaTeX | `build/YHCT-main.pdf` |
 | `dshd/main.tex` | XeLaTeX | `build/YHCT-acupuncture-points.pdf` |
 
-Both documents are compiled inside the same Docker image.
+Both documents are compiled inside the same Docker image. After compilation,
+Ghostscript optimizes embedded raster images while retaining selectable text
+and vector graphics. Source images are never modified.
 
 ## Requirements
 
@@ -22,6 +24,27 @@ docker compose run --rm pdf
 ```
 
 PDFs and build logs are written to the host repository under `build/`.
+
+## Image optimization settings
+
+The defaults prioritize readable illustrations and moderate file sizes:
+
+| Setting | Default |
+|---|---:|
+| Color images | 220 DPI |
+| Grayscale images | 220 DPI |
+| Monochrome images | 300 DPI |
+| JPEG quality | 88 |
+
+You can override these values when building:
+
+```bash
+PDF_COLOR_DPI=180 PDF_GRAY_DPI=180 PDF_JPEG_QUALITY=85 \
+  docker compose run --rm pdf
+```
+
+The optimizer checks that the PDF page count is unchanged and that text remains
+extractable. It keeps the original PDF if the optimized version is not smaller.
 
 ## Publish a release
 

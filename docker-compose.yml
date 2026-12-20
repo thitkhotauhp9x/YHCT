@@ -1,0 +1,21 @@
+services:
+  pdf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: yhct-pdf:local
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - yhct-tex-cache:/root/.texlive
+    command:
+      - latexmk
+      - -xelatex
+      - -interaction=nonstopmode
+      - -file-line-error
+      - -halt-on-error
+      - -outdir=build
+      - main.tex
+
+volumes:
+  yhct-tex-cache:

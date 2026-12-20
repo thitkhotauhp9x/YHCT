@@ -1,0 +1,62 @@
+name: Build and Release PDF
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pdf-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build PDF in Docker
+        run: |
+          docker build --pull -t yhct-pdf:ci .
+          mkdir -p build
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace \
+            yhct-pdf:ci \
+            latexmk -xelatex -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build main.tex
+
+      - name: Validate PDF
+        run: |
+          test -s build/main.pdf
+          file build/main.pdf
+          pdfinfo build/main.pdf | tee build/pdf-metadata.txt
+          grep -q "Pages:" build/pdf-metadata.txt
+          if grep -E "LaTeX Warning: File .* not found|! LaTeX Error|Emergency stop" build/main.log; then
+            echo "LaTeX reported missing files or fatal errors."
+            exit 1
+          fi
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YHCT-PDF
+          path: |
+            build/main.pdf
+            build/main.log
+            build/pdf-metadata.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: build/main.pdf

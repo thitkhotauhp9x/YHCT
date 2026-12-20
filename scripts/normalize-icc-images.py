@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -99,10 +100,28 @@ def main() -> int:
         print("ERROR: expected sRGB ICC v2, found " + str(srgb_version), file=sys.stderr)
         return 2
 
+    tex_file = root / "main.tex"
+    if not tex_file.is_file():
+        print("ERROR: TeX source file not found: " + str(tex_file), file=sys.stderr)
+        return 2
+    tex_source = tex_file.read_text(encoding="utf-8")
+    references = re.findall(
+        r"\\\\includegraphics(?:\\[[^\\]]*\\])?\\s*\\{([^}]+)\\}", tex_source
+    )
+    image_paths = []
+    for reference in dict.fromkeys(references):
+        candidate = (root / reference).resolve()
+        if root not in candidate.parents:
+            print("ERROR: image reference escapes source directory: " + reference, file=sys.stderr)
+            return 2
+        if not candidate.is_file():
+            print("ERROR: referenced image is missing: " + reference, file=sys.stderr)
+            return 2
+        if candidate.suffix.lower() in EXTENSIONS:
+            image_paths.append(candidate)
+
     scanned = normalized_count = 0
-    for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in EXTENSIONS:
-            continue
+    for path in image_paths:
         scanned += 1
         try:
             with Image.open(path) as source:

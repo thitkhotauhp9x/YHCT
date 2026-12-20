@@ -123,7 +123,7 @@ mkdir -p build/dshd
     -file-line-error \
     -halt-on-error \
     -outdir=../build/dshd \
-    main.tex
+    main.tex 2>&1 | tee ../build/dshd/latexmk-output.log
 )
 
 # Treat missing glyphs as a build failure: XeLaTeX can otherwise exit successfully
@@ -136,9 +136,9 @@ fi
 
 # xdvipdfmx reports link annotations that extend beyond the physical page.
 # Keep this warning visible and fail early rather than publishing a damaged PDF.
-if grep -q "Annotation out of page boundary" build/dshd/main.log; then
+if grep -q "Annotation out of page boundary" build/dshd/main.log build/dshd/latexmk-output.log; then
   echo "ERROR: PDF contains link annotations outside the page boundary:" >&2
-  grep "Annotation out of page boundary" build/dshd/main.log | head -n 20 >&2
+  grep "Annotation out of page boundary" build/dshd/main.log build/dshd/latexmk-output.log | head -n 20 >&2
   exit 1
 fi
 

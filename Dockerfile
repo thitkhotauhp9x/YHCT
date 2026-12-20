@@ -11,12 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-noto-extra \
     fonts-noto-cjk \
     ca-certificates \
-    make \
+    poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
-
-COPY . .
 
 RUN mkdir -p /workspace/build
 

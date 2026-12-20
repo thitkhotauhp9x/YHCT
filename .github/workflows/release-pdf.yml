@@ -43,7 +43,7 @@ jobs:
             -v "${{ github.workspace }}:/workspace" \\
             --entrypoint bash \\
             yhct-pdf:ci \\
-            /workspace/scripts/diagnose-cjk-ttc.sh
+            bash /workspace/scripts/diagnose-cjk-ttc.sh
 
       - name: Validate generated PDFs
         run: |

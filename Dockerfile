@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     poppler-utils \
     ca-certificates \
     && fc-cache -f \
-    && fc-match -f '%{family}\\n' 'Noto Serif CJK SC' | grep -q 'Noto Serif CJK SC' \
+    && fc-match -f '%{family}\n' 'Noto Serif CJK SC' | grep -q 'Noto Serif CJK SC' \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace

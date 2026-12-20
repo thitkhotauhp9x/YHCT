@@ -1,5 +1,7 @@
 \documentclass[12pt,a4paper]{article}
 \usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
 \usepackage[vietnamese]{babel}
 \usepackage{geometry}
 \usepackage{enumitem}
@@ -9,7 +11,9 @@
 \usepackage{float}
 \usepackage{tikz}
 \geometry{margin=2.5cm}
-\hypersetup{colorlinks=true,urlcolor=blue}
+\hypersetup{colorlinks=true,urlcolor=blue,breaklinks=true}
+\Urlmuskip=0mu plus 1mu\relax
+\emergencystretch=3em
 \setlist[itemize]{itemsep=3pt,topsep=4pt}
 \title{Hệ thống huyệt theo kinh lạc}
 \date{\today}

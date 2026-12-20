@@ -144,9 +144,9 @@ fi
 
 # Duplicate page/figure destinations make PDF navigation ambiguous. These
 # warnings are emitted by xdvipdfmx, so inspect the captured driver output.
-if grep -Eq 'xdvipdfmx:warning: Object @(page|figure)\\.[^ ]+ already defined\\.' build/dshd/latexmk-output.log; then
+if grep -Eq 'xdvipdfmx:warning: Object @(page|figure)\.[^ ]+ already defined\.' build/dshd/latexmk-output.log; then
   echo "ERROR: Duplicate PDF page/figure destinations were generated:" >&2
-  grep -E 'xdvipdfmx:warning: Object @(page|figure)\\.[^ ]+ already defined\\.' \
+  grep -E 'xdvipdfmx:warning: Object @(page|figure)\.[^ ]+ already defined\.' \
     build/dshd/latexmk-output.log | head -n 20 >&2
   exit 1
 fi

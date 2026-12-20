@@ -8,7 +8,17 @@
 \usepackage{xcolor}
 \usepackage{graphicx}
 % Prefer color-managed build derivatives; original images remain the fallback.
-\graphicspath{{../build/icc-normalized/}{./}}
+% Route referenced images through color-managed derivatives when available.
+% Explicit relative paths otherwise resolve to the original image before graphicspath
+% can select the derivative, so prefer the normalized overlay explicitly.
+\let\YHCTOriginalIncludeGraphics\includegraphics
+\RenewDocumentCommand{\includegraphics}{O{} m}{%
+  \IfFileExists{../build/icc-normalized/#2}{%
+    \YHCTOriginalIncludeGraphics[#1]{../build/icc-normalized/#2}%
+  }{%
+    \YHCTOriginalIncludeGraphics[#1]{#2}%
+  }%
+}
 \usepackage{float}
 \usepackage{tikz}
 \usepackage{hyperref}

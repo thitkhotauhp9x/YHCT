@@ -59,5 +59,9 @@ Pushing a `v*` tag additionally creates a GitHub Release containing both PDFs.
 ## Notes
 
 The two documents intentionally use different engines: the primary source uses
-the pdfLaTeX toolchain, while `dshd/main.tex` uses `fontspec` and therefore
-requires XeLaTeX.
+the pdfLaTeX toolchain, while `dshd/main.tex` uses XeLaTeX with `fontspec` and
+`xeCJK`. The Docker image installs Noto CJK fonts and configures Noto Serif CJK SC
+as the Chinese fallback so Han characters are embedded instead of silently omitted.
+The build fails if XeLaTeX reports missing glyphs or if representative Chinese text
+cannot be extracted from the generated PDF. It also fails on out-of-page link
+annotation warnings, which must be resolved before publishing.

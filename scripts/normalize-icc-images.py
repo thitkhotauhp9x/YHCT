@@ -53,7 +53,7 @@ def normalize(source: Image.Image, target: Path, source_icc: bytes, srgb: bytes)
     target.parent.mkdir(parents=True, exist_ok=True)
     options = {"icc_profile": srgb}
     if source.format == "JPEG":
-        options.update(quality=100, subsampling=0, optimize=True)
+        options.update(quality=100, subsampling=0)
     elif source.format == "PNG":
         options.update(compress_level=6)
     if source.info.get("dpi"):

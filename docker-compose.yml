@@ -7,11 +7,4 @@ services:
     working_dir: /workspace
     volumes:
       - .:/workspace
-    command:
-      - latexmk
-      - -xelatex
-      - -interaction=nonstopmode
-      - -file-line-error
-      - -halt-on-error
-      - -outdir=build
-      - main.tex
+    command: ["./scripts/build-pdf.sh"]

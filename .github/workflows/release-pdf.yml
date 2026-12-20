@@ -37,14 +37,6 @@ jobs:
             -w /workspace \
             yhct-pdf:ci
 
-      - name: Diagnose Noto CJK TTC face selection
-        run: |
-          docker run --rm \\
-            -v "${{ github.workspace }}:/workspace" \\
-            --entrypoint bash \\
-            yhct-pdf:ci \\
-            bash /workspace/scripts/diagnose-cjk-ttc.sh
-
       - name: Validate generated PDFs
         run: |
           test -s build/YHCT-main.pdf

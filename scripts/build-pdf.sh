@@ -20,6 +20,10 @@ done
 
 mkdir -p build
 
+# Create sRGB ICC v2 derivatives for source images with unsupported ICC v4.3 profiles.
+echo "==> Normalizing unsupported ICC profiles in source images"
+python3 scripts/normalize-icc-images.py dshd build/icc-normalized | tee build/icc-normalization.log
+
 optimize_pdf() {
   local pdf="$1"
   local optimized="${pdf%.pdf}.optimized.tmp.pdf"
@@ -128,6 +132,13 @@ mkdir -p build/dshd/sections
     -outdir=../build/dshd \
     main.tex 2>&1 | tee ../build/dshd/latexmk-output.log
 )
+
+# Fail if xdvipdfmx still encounters unsupported ICC profiles.
+if grep -q "ICC profile format spec. version" build/dshd/latexmk-output.log; then
+  echo "ERROR: Unsupported ICC profile remains in the acupuncture-point PDF build." >&2
+  grep -B 1 -A 2 "ICC profile format spec. version" build/dshd/latexmk-output.log | head -n 20 >&2
+  exit 1
+fi
 
 # Treat missing glyphs as a build failure: XeLaTeX can otherwise exit successfully
 # while silently omitting Chinese characters from the generated document.

@@ -5,11 +5,11 @@
 \usepackage[vietnamese]{babel}
 \usepackage{geometry}
 \usepackage{enumitem}
-\usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{tikz}
+\usepackage{hyperref}
 \geometry{margin=2.5cm}
 \hypersetup{colorlinks=true,urlcolor=blue,breaklinks=true}
 \Urlmuskip=0mu plus 1mu\relax
@@ -18,6 +18,9 @@
 \title{Hệ thống huyệt theo kinh lạc}
 \date{\today}
 \begin{document}
+% Avoid duplicate hyperref page.1 destination between the unnumbered title
+% page and the first numbered page (the table of contents).
+\pagenumbering{gobble}
 \begin{titlepage}
 \thispagestyle{empty}
 \centering
@@ -44,6 +47,7 @@ và huyệt ngoài kinh\par}
 \vspace*{1.2cm}
 \end{titlepage}
 \clearpage
+\pagenumbering{arabic}
 \tableofcontents
 \clearpage
 

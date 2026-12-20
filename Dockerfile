@@ -9,6 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-noto-cjk \
     fontconfig \
     poppler-utils \
+    python3 \
+    python3-pil \
     ca-certificates \
     && fc-cache -f \
     && fc-match -f '%{family}\n' 'Noto Serif CJK SC' | grep -q 'Noto Serif CJK SC' \

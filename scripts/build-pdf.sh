@@ -10,7 +10,6 @@ echo "==> Building primary document with pdfLaTeX"
 mkdir -p build/main
 latexmk \
   -pdf \
-  -bibtex- \
   -interaction=nonstopmode \
   -file-line-error \
   -halt-on-error \

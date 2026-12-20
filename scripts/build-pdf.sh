@@ -19,6 +19,8 @@ for tool in latexmk gs pdfinfo pdftotext; do
 done
 
 mkdir -p build
+# Remove only generated ICC derivatives to prevent stale files shadowing source images.
+rm -rf build/icc-normalized
 
 # Create sRGB ICC v2 derivatives for source images with unsupported ICC v4.3 profiles.
 echo "==> Normalizing unsupported ICC profiles in source images"

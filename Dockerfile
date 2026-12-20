@@ -11,4 +11,4 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /workspace
 
-CMD ["./scripts/build-pdf.sh"]
+CMD ["bash", "scripts/build-pdf.sh"]

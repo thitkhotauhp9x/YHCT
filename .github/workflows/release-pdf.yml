@@ -44,6 +44,8 @@ jobs:
           file build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
           grep -q "^Pages:[[:space:]]*[1-9]" build/YHCT-main-metadata.txt
           grep -q "^Pages:[[:space:]]*[1-9]" build/YHCT-acupuncture-points-metadata.txt
+          pdffonts build/YHCT-acupuncture-points.pdf | tee build/acupuncture-fonts.txt
+          grep -q 'NotoSerifCJKsc-Regular' build/acupuncture-fonts.txt
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7

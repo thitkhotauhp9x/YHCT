@@ -2,12 +2,12 @@
 \usepackage{fontspec}
 \usepackage{xeCJK}
 % Select the Simplified Chinese face directly from the Noto CJK TTC.
-% Fontconfig identifies face index 2 as Noto Serif CJK SC (lang=zh-cn).
+% fontspec requires the TTC extension in the filename and the face index
+% in UprightFeatures; Fontconfig identifies index 2 as Noto Serif CJK SC.
 \setCJKmainfont[
   Path = /usr/share/fonts/opentype/noto/,
-  Extension = .ttc,
-  FontIndex = 2
-]{NotoSerifCJK-Regular}
+  UprightFeatures = {FontIndex=2}
+]{NotoSerifCJK-Regular.ttc}
 \usepackage[vietnamese]{babel}
 \usepackage{geometry}
 \usepackage{enumitem}

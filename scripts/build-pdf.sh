@@ -103,8 +103,11 @@ optimize_pdf() {
   fi
 }
 
+# LaTeX writes one auxiliary file per \\include target. With -outdir, those
+# files live under matching subdirectories of the output directory. Create the
+# directory before the first TeX pass so it does not fail before latexmk retries.
 echo "==> Building primary document with pdfLaTeX"
-mkdir -p build/main
+mkdir -p build/main/sections
 latexmk \
   -pdf \
   -interaction=nonstopmode \
@@ -114,7 +117,7 @@ latexmk \
   main.tex
 
 echo "==> Building acupuncture-point reference with XeLaTeX"
-mkdir -p build/dshd
+mkdir -p build/dshd/sections
 (
   cd dshd
   latexmk \

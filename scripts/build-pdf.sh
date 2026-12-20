@@ -71,11 +71,21 @@ optimize_pdf() {
     exit 1
   fi
 
-  pdftotext "$optimized" "$text_file"
+  pdftotext -enc UTF-8 "$optimized" "$text_file"
   if [[ ! -s "$text_file" ]]; then
     rm -f "$optimized" "$text_file"
     echo "ERROR: Text extraction check failed for $pdf" >&2
     exit 1
+  fi
+
+  if [[ "$(basename "$pdf")" == "YHCT-acupuncture-points.pdf" ]]; then
+    for expected_text in "手陽明大腸經" "商陽" "陽谿"; do
+      if ! grep -Fq "$expected_text" "$text_file"; then
+        rm -f "$optimized" "$text_file"
+        echo "ERROR: CJK text '$expected_text' is missing after PDF optimization." >&2
+        exit 1
+      fi
+    done
   fi
   rm -f "$text_file"
 
@@ -116,11 +126,38 @@ mkdir -p build/dshd
     main.tex
 )
 
+# Treat missing glyphs as a build failure: XeLaTeX can otherwise exit successfully
+# while silently omitting Chinese characters from the generated document.
+if grep -q "Missing character:" build/dshd/main.log; then
+  echo "ERROR: XeLaTeX reported missing glyphs in dshd/main.tex:" >&2
+  grep "Missing character:" build/dshd/main.log | head -n 20 >&2
+  exit 1
+fi
+
+# xdvipdfmx reports link annotations that extend beyond the physical page.
+# Keep this warning visible and fail early rather than publishing a damaged PDF.
+if grep -q "Annotation out of page boundary" build/dshd/main.log; then
+  echo "ERROR: PDF contains link annotations outside the page boundary:" >&2
+  grep "Annotation out of page boundary" build/dshd/main.log | head -n 20 >&2
+  exit 1
+fi
+
 cp build/main/main.pdf build/YHCT-main.pdf
 cp build/dshd/main.pdf build/YHCT-acupuncture-points.pdf
 
 test -s build/YHCT-main.pdf
 test -s build/YHCT-acupuncture-points.pdf
+
+# Verify representative Chinese strings before Ghostscript optimization as well.
+cjk_check_file="build/YHCT-acupuncture-points-cjk-check.txt"
+pdftotext -enc UTF-8 build/YHCT-acupuncture-points.pdf "$cjk_check_file"
+for expected_text in "手陽明大腸經" "商陽" "陽谿"; do
+  if ! grep -Fq "$expected_text" "$cjk_check_file"; then
+    echo "ERROR: Expected CJK text '$expected_text' was not extracted from the PDF." >&2
+    exit 1
+  fi
+done
+rm -f "$cjk_check_file"
 
 optimize_pdf build/YHCT-main.pdf
 optimize_pdf build/YHCT-acupuncture-points.pdf

@@ -35,11 +35,14 @@ jobs:
       - name: Validate PDF
         run: |
           test -s build/main.pdf
-          file build/main.pdf
-          pdfinfo build/main.pdf | tee build/pdf-metadata.txt
-          grep -q "Pages:" build/pdf-metadata.txt
-          if grep -E "LaTeX Warning: File .* not found|! LaTeX Error|Emergency stop" build/main.log; then
-            echo "LaTeX reported missing files or fatal errors."
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -w /workspace \
+            yhct-pdf:ci \
+            pdfinfo build/main.pdf | tee build/pdf-metadata.txt
+          grep -q "^Pages:[[:space:]]*[1-9]" build/pdf-metadata.txt
+          if grep -E "LaTeX Error|Emergency stop|I couldn't open database file|File .* not found" build/main.log; then
+            echo "LaTeX reported a missing resource or fatal error."
             exit 1
           fi
 

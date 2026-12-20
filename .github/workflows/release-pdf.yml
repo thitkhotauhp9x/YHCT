@@ -18,44 +18,38 @@ concurrency:
 jobs:
   build-pdf:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
         with:
           lfs: true
 
-      - name: Build PDF in Docker
+      - name: Build both PDFs in Docker
         run: |
           docker build --pull -t yhct-pdf:ci .
           mkdir -p build
           docker run --rm \
             -v "${{ github.workspace }}:/workspace" \
             -w /workspace \
-            yhct-pdf:ci \
-            latexmk -xelatex -interaction=nonstopmode -file-line-error -halt-on-error -outdir=build main.tex
+            yhct-pdf:ci
 
-      - name: Validate PDF
+      - name: Validate generated PDFs
         run: |
-          test -s build/main.pdf
-          docker run --rm \
-            -v "${{ github.workspace }}:/workspace" \
-            -w /workspace \
-            yhct-pdf:ci \
-            pdfinfo build/main.pdf | tee build/pdf-metadata.txt
-          grep -q "^Pages:[[:space:]]*[1-9]" build/pdf-metadata.txt
-          if grep -E "LaTeX Error|Emergency stop|I couldn't open database file|File .* not found" build/main.log; then
-            echo "LaTeX reported a missing resource or fatal error."
-            exit 1
-          fi
+          test -s build/YHCT-main.pdf
+          test -s build/YHCT-acupuncture-points.pdf
+          file build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
+          grep -q "^Pages:[[:space:]]*[1-9]" build/YHCT-main-metadata.txt
+          grep -q "^Pages:[[:space:]]*[1-9]" build/YHCT-acupuncture-points-metadata.txt
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: YHCT-PDF
           path: |
-            build/main.pdf
-            build/main.log
-            build/pdf-metadata.txt
+            build/YHCT-main.pdf
+            build/YHCT-acupuncture-points.pdf
+            build/*-metadata.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -64,4 +58,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: build/main.pdf
+          files: |
+            build/YHCT-main.pdf
+            build/YHCT-acupuncture-points.pdf

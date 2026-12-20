@@ -1,0 +1,64 @@
+name: Build PDF
+
+on:
+  push:
+    branches:
+      - main
+      - "ci/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdf-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-pdf:
+    name: Build LaTeX documents
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # The main document uses the traditional pdfLaTeX toolchain.
+      # BibTeX is disabled because sample.bib is not present in the repository.
+      - name: Build main document
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          compiler: pdflatex
+          args: -interaction=nonstopmode -halt-on-error -file-line-error -bibtex-
+
+      # dshd/main.tex uses fontspec, so it must be compiled with XeLaTeX.
+      - name: Build acupuncture-point reference
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: dshd
+          latexmk_use_xelatex: true
+          args: -interaction=nonstopmode -halt-on-error -file-line-error
+
+      - name: Verify generated PDFs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s main.pdf
+          test -s dshd/main.pdf
+          file main.pdf dshd/main.pdf
+
+      - name: Upload PDF artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: YHCT-pdf
+          path: |
+            main.pdf
+            dshd/main.pdf
+          if-no-files-found: error
+          retention-days: 14

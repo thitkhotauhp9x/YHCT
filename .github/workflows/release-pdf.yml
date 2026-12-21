@@ -6,10 +6,13 @@ on:
       - main
     tags:
       - "v*"
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: pdf-release-${{ github.ref }}
@@ -21,7 +24,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           lfs: true
 
@@ -43,19 +46,32 @@ jobs:
           grep -q "^Pages:[[:space:]]*[1-9]" build/YHCT-acupuncture-points-metadata.txt
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: YHCT-PDF
           path: |
             build/YHCT-main.pdf
             build/YHCT-acupuncture-points.pdf
             build/*-metadata.txt
+            build/icc-normalization.log
           if-no-files-found: error
           retention-days: 30
 
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build-pdf
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: YHCT-PDF
+          path: build
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           files: |

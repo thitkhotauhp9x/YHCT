@@ -20,6 +20,15 @@ done
 
 mkdir -p build
 
+# Run regression tests before touching source assets or starting the PDF build.
+python3 -m unittest discover -s tests -v
+# Remove only generated ICC derivatives to prevent stale files shadowing source images.
+rm -rf build/icc-normalized
+
+# Create sRGB ICC v2 derivatives for source images with unsupported ICC v4.3 profiles.
+echo "==> Normalizing unsupported ICC profiles in source images"
+python3 scripts/normalize-icc-images.py dshd build/icc-normalized | tee build/icc-normalization.log
+
 optimize_pdf() {
   local pdf="$1"
   local optimized="${pdf%.pdf}.optimized.tmp.pdf"
@@ -71,12 +80,13 @@ optimize_pdf() {
     exit 1
   fi
 
-  pdftotext "$optimized" "$text_file"
+  pdftotext -enc UTF-8 "$optimized" "$text_file"
   if [[ ! -s "$text_file" ]]; then
     rm -f "$optimized" "$text_file"
     echo "ERROR: Text extraction check failed for $pdf" >&2
     exit 1
   fi
+
   rm -f "$text_file"
 
   optimized_size="$(stat -c '%s' "$optimized")"
@@ -93,8 +103,11 @@ optimize_pdf() {
   fi
 }
 
+# LaTeX writes one auxiliary file per \\include target. With -outdir, those
+# files live under matching subdirectories of the output directory. Create the
+# directory before the first TeX pass so it does not fail before latexmk retries.
 echo "==> Building primary document with pdfLaTeX"
-mkdir -p build/main
+mkdir -p build/main/sections
 latexmk \
   -pdf \
   -interaction=nonstopmode \
@@ -104,7 +117,7 @@ latexmk \
   main.tex
 
 echo "==> Building acupuncture-point reference with XeLaTeX"
-mkdir -p build/dshd
+mkdir -p build/dshd/sections
 (
   cd dshd
   latexmk \
@@ -113,8 +126,39 @@ mkdir -p build/dshd
     -file-line-error \
     -halt-on-error \
     -outdir=../build/dshd \
-    main.tex
+    main.tex 2>&1 | tee ../build/dshd/latexmk-output.log
 )
+
+# Fail if xdvipdfmx still encounters unsupported ICC profiles.
+if grep -q "ICC profile format spec. version" build/dshd/latexmk-output.log; then
+  echo "ERROR: Unsupported ICC profile remains in the acupuncture-point PDF build." >&2
+  grep -B 1 -A 2 "ICC profile format spec. version" build/dshd/latexmk-output.log | head -n 20 >&2
+  exit 1
+fi
+
+# Treat missing glyphs as a build failure.
+if grep -q "Missing character:" build/dshd/main.log; then
+  echo "ERROR: XeLaTeX reported missing glyphs in dshd/main.tex:" >&2
+  grep "Missing character:" build/dshd/main.log | head -n 20 >&2
+  exit 1
+fi
+
+# xdvipdfmx reports link annotations that extend beyond the physical page.
+# Keep this warning visible and fail early rather than publishing a damaged PDF.
+if grep -q "Annotation out of page boundary" build/dshd/main.log build/dshd/latexmk-output.log; then
+  echo "ERROR: PDF contains link annotations outside the page boundary:" >&2
+  grep "Annotation out of page boundary" build/dshd/main.log build/dshd/latexmk-output.log | head -n 20 >&2
+  exit 1
+fi
+
+# Duplicate page/figure destinations make PDF navigation ambiguous. These
+# warnings are emitted by xdvipdfmx, so inspect the captured driver output.
+if grep -Eq 'xdvipdfmx:warning: Object @(page|figure)\.[^ ]+ already defined\.' build/dshd/latexmk-output.log; then
+  echo "ERROR: Duplicate PDF page/figure destinations were generated:" >&2
+  grep -E 'xdvipdfmx:warning: Object @(page|figure)\.[^ ]+ already defined\.' \
+    build/dshd/latexmk-output.log | head -n 20 >&2
+  exit 1
+fi
 
 cp build/main/main.pdf build/YHCT-main.pdf
 cp build/dshd/main.pdf build/YHCT-acupuncture-points.pdf
@@ -127,6 +171,9 @@ optimize_pdf build/YHCT-acupuncture-points.pdf
 
 pdfinfo build/YHCT-main.pdf > build/YHCT-main-metadata.txt
 pdfinfo build/YHCT-acupuncture-points.pdf > build/YHCT-acupuncture-points-metadata.txt
+
+# Check known page-count baselines and representative searchable text.
+python3 scripts/validate-pdfs.py build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
 
 echo "==> PDF build and optimization completed"
 ls -lh build/*.pdf

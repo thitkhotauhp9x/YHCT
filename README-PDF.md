@@ -71,3 +71,16 @@ its link and caption hooks are applied to the final package configuration.
 The workflow uses Node.js 24-compatible GitHub Actions (checkout@v7,
 upload-artifact@v7, download-artifact@v8, and action-gh-release@v3) to avoid
 the deprecated Node.js 20 runtime warnings on GitHub-hosted runners.
+
+## Regression validation
+
+The build runs the ICC normalizer unit tests before compiling and validates the
+resulting PDFs after optimization. The current page-count baselines are 73 pages
+for `YHCT-main.pdf` and 561 pages for `YHCT-acupuncture-points.pdf`. The
+validator also checks representative searchable text in each document.
+
+If a deliberate content change alters the page count, update the corresponding
+baseline in `scripts/validate-pdfs.py` in the same reviewed change. For local
+diagnostics, the expected counts can be overridden with
+`YHCT_MAIN_EXPECTED_PAGES` and `YHCT_ACUPUNCTURE_EXPECTED_PAGES`; CI uses the
+committed defaults.

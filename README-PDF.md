@@ -84,3 +84,10 @@ baseline in `scripts/validate-pdfs.py` in the same reviewed change. For local
 diagnostics, the expected counts can be overridden with
 `YHCT_MAIN_EXPECTED_PAGES` and `YHCT_ACUPUNCTURE_EXPECTED_PAGES`; CI uses the
 committed defaults.
+
+## Container reproducibility
+
+The Dockerfile pins the TeX Live Linux/amd64 base image by immutable digest.
+The digest should only be updated as a deliberate maintenance change after a
+successful PDF build and regression validation. On ARM hosts, Docker may use
+emulation to build/run this pinned amd64 image.

@@ -6,6 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     latexmk \
     ghostscript \
+    fonts-noto-core \
     poppler-utils \
     python3 \
     python3-pil \

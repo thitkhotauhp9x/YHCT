@@ -19,6 +19,9 @@ for tool in latexmk gs pdfinfo pdftotext; do
 done
 
 mkdir -p build
+
+# Run regression tests before touching source assets or starting the PDF build.
+python3 -m unittest discover -s tests -v
 # Remove only generated ICC derivatives to prevent stale files shadowing source images.
 rm -rf build/icc-normalized
 
@@ -168,6 +171,9 @@ optimize_pdf build/YHCT-acupuncture-points.pdf
 
 pdfinfo build/YHCT-main.pdf > build/YHCT-main-metadata.txt
 pdfinfo build/YHCT-acupuncture-points.pdf > build/YHCT-acupuncture-points-metadata.txt
+
+# Check known page-count baselines and representative searchable text.
+python3 scripts/validate-pdfs.py build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
 
 echo "==> PDF build and optimization completed"
 ls -lh build/*.pdf

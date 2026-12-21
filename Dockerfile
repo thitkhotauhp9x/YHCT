@@ -1,4 +1,6 @@
-FROM texlive/texlive:latest
+# Pin the Linux/amd64 TeX Live base image by digest for repeatable CI builds.
+# Update this digest deliberately after validating a new upstream TeX Live snapshot.
+FROM --platform=linux/amd64 texlive/texlive@sha256:eb82a407cb4a8bb92ac4fcb3b60fd965f2f35f81bb26f6a2a0d0b866fe5685dc
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=Etc/UTC

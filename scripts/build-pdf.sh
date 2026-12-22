@@ -151,14 +151,11 @@ if grep -q "Annotation out of page boundary" build/dshd/main.log build/dshd/late
   exit 1
 fi
 
-# Duplicate page/figure destinations make PDF navigation ambiguous. These
-# warnings are emitted by xdvipdfmx, so inspect the captured driver output.
-if grep -Eq 'xdvipdfmx:warning: Object @(page|figure)\.[^ ]+ already defined\.' build/dshd/latexmk-output.log; then
-  echo "ERROR: Duplicate PDF page/figure destinations were generated:" >&2
-  grep -E 'xdvipdfmx:warning: Object @(page|figure)\.[^ ]+ already defined\.' \
-    build/dshd/latexmk-output.log | head -n 20 >&2
-  exit 1
-fi
+# Reject duplicate page/figure destinations in both PDF pipelines.
+python3 scripts/check_duplicate_destinations.py \
+  build/main/main.log \
+  build/dshd/main.log \
+  build/dshd/latexmk-output.log
 
 cp build/main/main.pdf build/YHCT-main.pdf
 cp build/dshd/main.pdf build/YHCT-acupuncture-points.pdf

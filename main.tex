@@ -45,7 +45,12 @@
 \begin{document}
 \keepXColumns
 
+% The article titlepage resets the page counter to 1. Disable Hyperref page
+% anchors for the cover so its page.1 destination cannot collide with a later
+% page that reuses the same counter value.
+\hypersetup{pageanchor=false}
 \include{sections/title_page.tex}
+\hypersetup{pageanchor=true}
 \include{sections/acknowledgements.tex}
 
 \tableofcontents

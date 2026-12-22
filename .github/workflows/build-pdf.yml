@@ -26,39 +26,35 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      # The main document uses the traditional pdfLaTeX toolchain.
-      # BibTeX is disabled because sample.bib is not present in the repository.
-      - name: Build main document
-        uses: xu-cheng/latex-action@v3
         with:
-          root_file: main.tex
-          compiler: pdflatex
-          args: -interaction=nonstopmode -halt-on-error -file-line-error -bibtex-
+          lfs: true
 
-      # dshd/main.tex uses fontspec, so it must be compiled with XeLaTeX.
-      - name: Build acupuncture-point reference
-        uses: xu-cheng/latex-action@v3
-        with:
-          root_file: main.tex
-          working_directory: dshd
-          latexmk_use_xelatex: true
-          args: -interaction=nonstopmode -halt-on-error -file-line-error
+      # Use the same reproducible Docker build as the release pipeline. This
+      # captures latexmk/xdvipdfmx stdout and checks all three build logs.
+      - name: Build PDFs and check LaTeX/driver logs
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --tag yhct-pdf-ci .
+          mkdir -p build
+          docker run --rm \
+            --volume "${GITHUB_WORKSPACE}:/workspace" \
+            --workdir /workspace \
+            yhct-pdf-ci
 
       - name: Verify generated PDFs
         shell: bash
         run: |
           set -euo pipefail
-          test -s main.pdf
-          test -s dshd/main.pdf
-          file main.pdf dshd/main.pdf
+          test -s build/YHCT-main.pdf
+          test -s build/YHCT-acupuncture-points.pdf
 
       - name: Upload PDF artifacts
         uses: actions/upload-artifact@v4
         with:
           name: YHCT-pdf
           path: |
-            main.pdf
-            dshd/main.pdf
+            build/YHCT-main.pdf
+            build/YHCT-acupuncture-points.pdf
           if-no-files-found: error
           retention-days: 14

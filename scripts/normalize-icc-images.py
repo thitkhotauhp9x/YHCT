@@ -14,6 +14,12 @@ from PIL import Image, ImageChops, ImageCms, ImageStat, UnidentifiedImageError
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"}
 SRGB_PROFILE = Path("/usr/share/color/icc/ghostscript/srgb.icc")
 
+_PROFILE_MODES = {
+    b"RGB ": "RGB",
+    b"GRAY": "GRAY",
+    b"CMYK": "CMYK",
+}
+
 
 def version(profile: bytes) -> tuple[int, int, int]:
     if len(profile) < 128:
@@ -26,19 +32,71 @@ def unsupported(value: tuple[int, int, int]) -> bool:
     return value[0] > 4 or (value[0] == 4 and value[1] > 2)
 
 
-def normalize(source: Image.Image, target: Path, source_icc: bytes, srgb: bytes) -> None:
-    image = source.copy()
+def profile_color_space(profile: bytes) -> str:
+    """Return the ICC data color-space signature without guessing."""
+    if len(profile) < 128:
+        raise ValueError("ICC profile header is truncated")
+    signature = profile[16:20]
+    try:
+        return _PROFILE_MODES[signature]
+    except KeyError as error:
+        raise ValueError(
+            "unsupported ICC profile color space: " + repr(signature)
+        ) from error
+
+
+def _prepare_source_image(
+    source: Image.Image, color_space: str
+) -> tuple[Image.Image, Image.Image | None]:
+    """Prepare an image whose mode matches its embedded source ICC profile."""
+    mode = source.mode
     alpha = None
-    if image.mode in {"RGBA", "LA"}:
-        rgba = image.convert("RGBA")
-        alpha = rgba.getchannel("A")
-        image = rgba.convert("RGB")
-    elif image.mode == "P" and "transparency" in image.info:
-        rgba = image.convert("RGBA")
-        alpha = rgba.getchannel("A")
-        image = rgba.convert("RGB")
-    elif image.mode != "RGB":
-        image = image.convert("RGB")
+
+    if color_space == "RGB":
+        if mode == "RGBA":
+            alpha = source.getchannel("A")
+            image = source.convert("RGB")
+        elif mode == "P":
+            if "transparency" in source.info:
+                rgba = source.convert("RGBA")
+                alpha = rgba.getchannel("A")
+                image = rgba.convert("RGB")
+            else:
+                image = source.convert("RGB")
+        elif mode == "RGB":
+            image = source.copy()
+        else:
+            raise ValueError(
+                "ICC profile color space RGB requires image mode RGB, RGBA, "
+                "or P; got " + mode
+            )
+    elif color_space == "GRAY":
+        if mode == "LA":
+            alpha = source.getchannel("A")
+            image = source.getchannel("L")
+        elif mode == "L":
+            image = source.copy()
+        else:
+            raise ValueError(
+                "ICC profile color space GRAY requires image mode L or LA; "
+                "got " + mode
+            )
+    elif color_space == "CMYK":
+        if mode != "CMYK":
+            raise ValueError(
+                "ICC profile color space CMYK requires image mode CMYK; got "
+                + mode
+            )
+        image = source.copy()
+    else:
+        raise ValueError("unsupported ICC profile color space: " + color_space)
+
+    return image, alpha
+
+
+def normalize(source: Image.Image, target: Path, source_icc: bytes, srgb: bytes) -> None:
+    color_space = profile_color_space(source_icc)
+    image, alpha = _prepare_source_image(source, color_space)
 
     converted = ImageCms.profileToProfile(
         image,
@@ -71,6 +129,14 @@ def normalize(source: Image.Image, target: Path, source_icc: bytes, srgb: bytes)
             check.load()
             if check.size != converted.size:
                 raise ValueError("image dimensions changed")
+            expected_mode = "RGBA" if alpha is not None else "RGB"
+            if check.mode != expected_mode:
+                raise ValueError(
+                    "output image mode changed: expected %s, found %s"
+                    % (expected_mode, check.mode)
+                )
+            if alpha is not None and check.getchannel("A").tobytes() != alpha.tobytes():
+                raise ValueError("alpha channel values changed")
             output_icc = check.info.get("icc_profile", b"")
             output_version = version(output_icc)
             if unsupported(output_version):
@@ -128,10 +194,7 @@ def main() -> int:
                 profile = source.info.get("icc_profile")
                 if not profile or not unsupported(version(profile)):
                     continue
-                if profile[16:20] != b"RGB ":
-                    raise ValueError("expected RGB ICC profile; found " + repr(profile[16:20]))
-                if source.mode not in {"RGB", "RGBA", "P", "L", "LA"}:
-                    raise ValueError("unsupported image mode " + source.mode)
+                profile_color_space(profile)
                 relative = path.relative_to(root)
                 normalize(source, output / relative, profile, srgb)
                 normalized_count += 1

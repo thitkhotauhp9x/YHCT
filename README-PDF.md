@@ -43,8 +43,9 @@ PDF_COLOR_DPI=180 PDF_GRAY_DPI=180 PDF_JPEG_QUALITY=85 \
   docker compose run --rm pdf
 ```
 
-The optimizer checks that the PDF page count is unchanged and that text remains
-extractable. It keeps the original PDF if the optimized version is not smaller.
+The optimizer verifies that the optimized output is a readable PDF and that text
+remains extractable. It keeps the original PDF if the optimized version is not smaller.
+Page-count changes are allowed and are not used as a build or validation condition.
 
 ## Publish a release
 
@@ -75,15 +76,9 @@ the deprecated Node.js 20 runtime warnings on GitHub-hosted runners.
 ## Regression validation
 
 The build runs the ICC normalizer unit tests before compiling and validates the
-resulting PDFs after optimization. The current page-count baselines are 79 pages
-for `YHCT-main.pdf` and 561 pages for `YHCT-acupuncture-points.pdf`. The
-validator also checks representative searchable text in each document.
-
-If a deliberate content change alters the page count, update the corresponding
-baseline in `scripts/validate-pdfs.py` in the same reviewed change. For local
-diagnostics, the expected counts can be overridden with
-`YHCT_MAIN_EXPECTED_PAGES` and `YHCT_ACUPUNCTURE_EXPECTED_PAGES`; CI uses the
-committed defaults.
+resulting PDFs after optimization. Validation checks that each PDF is readable,
+that text can be extracted, and that representative required text is present.
+Page counts are not compared with baselines and may change as the documents evolve.
 
 ## Container reproducibility
 

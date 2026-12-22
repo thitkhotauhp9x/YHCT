@@ -29,6 +29,9 @@ jobs:
         with:
           lfs: true
 
+      - name: Lint LaTeX table numbering
+        run: python3 tools/latex_lint.py
+
       # Use the same reproducible Docker build as the release pipeline.
       - name: Build PDFs and check LaTeX/driver logs
         shell: bash

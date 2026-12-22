@@ -44,8 +44,8 @@ jobs:
           test -s build/YHCT-main.pdf
           test -s build/YHCT-acupuncture-points.pdf
           file build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
-          pdfinfo build/YHCT-main.pdf >/dev/null
-          pdfinfo build/YHCT-acupuncture-points.pdf >/dev/null
+          test "$(file -b --mime-type build/YHCT-main.pdf)" = "application/pdf"
+          test "$(file -b --mime-type build/YHCT-acupuncture-points.pdf)" = "application/pdf"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7

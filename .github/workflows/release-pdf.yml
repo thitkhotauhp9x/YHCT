@@ -28,6 +28,9 @@ jobs:
         with:
           lfs: true
 
+      - name: Lint LaTeX table numbering
+        run: python3 tools/latex_lint.py
+
       - name: Build both PDFs in Docker
         run: |
           set -euo pipefail

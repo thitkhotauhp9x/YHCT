@@ -1,7 +1,7 @@
-# Pin the TeX Live base image by digest for repeatable CI builds.
-# The CI runner's native platform selects the image platform; update this digest
-# deliberately after validating a new upstream TeX Live snapshot.
-FROM texlive/texlive@sha256:eb82a407cb4a8bb92ac4fcb3b60fd965f2f35f81bb26f6a2a0d0b866fe5685dc
+# Pin the TeX Live multi-platform image index by digest for reproducible builds.
+# Docker selects the matching linux/amd64 or linux/arm64 image for the host.
+# The index retains the existing amd64 manifest and its matching arm64 variant.
+FROM texlive/texlive@sha256:4817e449593b3a0ae547200910a337721633926d5dbcd3116ec718e3be1f988d
 
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=Etc/UTC

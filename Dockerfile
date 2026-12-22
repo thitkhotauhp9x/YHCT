@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     poppler-utils \
     python3 \
     python3-pil \
+    python3-pypdf \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 

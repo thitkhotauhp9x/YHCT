@@ -38,7 +38,8 @@ jobs:
           docker build --tag yhct-pdf-ci .
           mkdir -p build
           docker run --rm \
-            --volume "${GITHUB_WORKSPACE}/build:/workspace/build" \
+            --volume "${GITHUB_WORKSPACE}:/workspace" \
+            --workdir /workspace \
             yhct-pdf-ci
 
       - name: Verify generated PDFs

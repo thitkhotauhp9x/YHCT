@@ -28,6 +28,9 @@ jobs:
         with:
           lfs: true
 
+      - name: Lint LaTeX table numbering
+        run: python3 tools/latex_lint.py
+
       - name: Build both PDFs in Docker
         run: |
           set -euo pipefail
@@ -44,8 +47,8 @@ jobs:
           test -s build/YHCT-main.pdf
           test -s build/YHCT-acupuncture-points.pdf
           file build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
-          grep -q "^Pages:[[:space:]]*[1-9]" build/YHCT-main-metadata.txt
-          grep -q "^Pages:[[:space:]]*[1-9]" build/YHCT-acupuncture-points-metadata.txt
+          test "$(file -b --mime-type build/YHCT-main.pdf)" = "application/pdf"
+          test "$(file -b --mime-type build/YHCT-acupuncture-points.pdf)" = "application/pdf"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7

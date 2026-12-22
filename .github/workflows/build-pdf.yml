@@ -31,7 +31,7 @@ jobs:
 
       # Use the same reproducible Docker build as the release pipeline. This
       # captures latexmk/xdvipdfmx stdout and checks all three build logs.
-      - name: Build PDFs and validate destinations
+      - name: Build PDFs and check LaTeX/driver logs
         shell: bash
         run: |
           set -euo pipefail

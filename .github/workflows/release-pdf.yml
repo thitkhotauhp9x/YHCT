@@ -20,16 +20,7 @@ concurrency:
 
 jobs:
   build-pdf:
-    name: Build PDFs (${{ matrix.arch }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout source
@@ -38,16 +29,9 @@ jobs:
           lfs: true
 
       - name: Build both PDFs in Docker
-        env:
-          EXPECTED_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           docker build --pull -t yhct-pdf:ci .
-          actual_arch="$(docker image inspect --format '{{.Architecture}}' yhct-pdf:ci)"
-          if [[ "$actual_arch" != "$EXPECTED_ARCH" ]]; then
-            echo "Expected $EXPECTED_ARCH image, got $actual_arch" >&2
-            exit 1
-          fi
           mkdir -p build
           docker run --rm \
             -v "${{ github.workspace }}:/workspace" \
@@ -66,7 +50,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: YHCT-PDF-${{ matrix.arch }}
+          name: YHCT-PDF
           path: |
             build/YHCT-main.pdf
             build/YHCT-acupuncture-points.pdf
@@ -82,12 +66,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      # Both architectures must pass before publishing. Publish the AMD64
-      # artifact to keep release filenames and release output deterministic.
-      - name: Download validated AMD64 build artifact
+      - name: Download build artifact
         uses: actions/download-artifact@v8
         with:
-          name: YHCT-PDF-amd64
+          name: YHCT-PDF
           path: build
 
       - name: Publish GitHub Release

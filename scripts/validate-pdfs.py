@@ -37,7 +37,7 @@ def main() -> int:
     if len(sys.argv) != 3:
         print("Usage: validate-pdfs.py MAIN.pdf ACUPUNCTURE.pdf", file=sys.stderr)
         return 2
-    main_pages = int(os.environ.get("YHCT_MAIN_EXPECTED_PAGES", "76"))
+    main_pages = int(os.environ.get("YHCT_MAIN_EXPECTED_PAGES", "79"))
     acupuncture_pages = int(os.environ.get("YHCT_ACUPUNCTURE_EXPECTED_PAGES", "561"))
     checks = (
         (Path(sys.argv[1]), main_pages, ("KỸ THUẬT THỰC HÀNH", "Lời cảm ơn", "Mục lục")),

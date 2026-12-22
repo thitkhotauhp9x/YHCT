@@ -45,6 +45,10 @@ jobs:
           latexmk_use_xelatex: true
           args: -interaction=nonstopmode -halt-on-error -file-line-error
 
+      - name: Check duplicate PDF destinations
+        run: |
+          python3 scripts/check_duplicate_destinations.py main.log dshd/main.log
+
       - name: Verify generated PDFs
         shell: bash
         run: |

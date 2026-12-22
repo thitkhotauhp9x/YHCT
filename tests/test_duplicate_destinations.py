@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -39,6 +40,26 @@ class DuplicateDestinationTests(unittest.TestCase):
     def test_unrelated_warning_does_not_fail(self) -> None:
         log = "LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.\n"
         self.assertEqual(checker.find_duplicate_destinations(log), [])
+
+    def test_check_logs_returns_zero_for_clean_log(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "clean.log"
+            log_path.write_text("Build completed.\\n", encoding="utf-8")
+            self.assertEqual(checker.check_logs([log_path]), 0)
+
+    def test_check_logs_returns_one_for_duplicate_destination(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "duplicate.log"
+            log_path.write_text(
+                "xdvipdfmx:warning: Object @page.1 already defined.\\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(checker.check_logs([log_path]), 1)
+
+    def test_check_logs_returns_one_for_missing_log(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            missing_path = Path(directory) / "missing.log"
+            self.assertEqual(checker.check_logs([missing_path]), 1)
 
 
 if __name__ == "__main__":

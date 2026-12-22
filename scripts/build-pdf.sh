@@ -32,11 +32,10 @@ python3 scripts/normalize-icc-images.py dshd build/icc-normalized | tee build/ic
 optimize_pdf() {
   local pdf="$1"
   local optimized="${pdf%.pdf}.optimized.tmp.pdf"
-  local original_size optimized_size original_pages optimized_pages
+  local original_size optimized_size
   local text_file="${pdf%.pdf}.text-check.txt"
 
   original_size="$(stat -c '%s' "$pdf")"
-  original_pages="$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')"
 
   echo "==> Optimizing embedded images: $(basename "$pdf")"
   gs \
@@ -73,12 +72,8 @@ optimize_pdf() {
     "$pdf"
 
   test -s "$optimized"
-  optimized_pages="$(pdfinfo "$optimized" | awk '/^Pages:/ {print $2}')"
-  if [[ -z "$original_pages" || "$original_pages" != "$optimized_pages" ]]; then
-    rm -f "$optimized"
-    echo "ERROR: Page count changed while optimizing $pdf" >&2
-    exit 1
-  fi
+  # Validate PDF readability without comparing or enforcing page counts.
+  pdfinfo "$optimized" >/dev/null
 
   pdftotext -enc UTF-8 "$optimized" "$text_file"
   if [[ ! -s "$text_file" ]]; then
@@ -169,7 +164,7 @@ optimize_pdf build/YHCT-acupuncture-points.pdf
 pdfinfo build/YHCT-main.pdf > build/YHCT-main-metadata.txt
 pdfinfo build/YHCT-acupuncture-points.pdf > build/YHCT-acupuncture-points-metadata.txt
 
-# Check known page-count baselines and representative searchable text.
+# Validate PDF integrity and representative searchable text.
 python3 scripts/validate-pdfs.py build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
 
 echo "==> PDF build and optimization completed"

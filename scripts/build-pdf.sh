@@ -171,6 +171,7 @@ pdfinfo build/YHCT-acupuncture-points.pdf > build/YHCT-acupuncture-points-metada
 
 # Check known page-count baselines and representative searchable text.
 python3 scripts/validate-pdfs.py build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
+python3 scripts/validate-pdf-navigation.py build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
 
 echo "==> PDF build and optimization completed"
 ls -lh build/*.pdf

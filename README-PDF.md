@@ -75,7 +75,7 @@ the deprecated Node.js 20 runtime warnings on GitHub-hosted runners.
 ## Regression validation
 
 The build runs the ICC normalizer unit tests before compiling and validates the
-resulting PDFs after optimization. The current page-count baselines are 76 pages
+resulting PDFs after optimization. The current page-count baselines are 79 pages
 for `YHCT-main.pdf` and 561 pages for `YHCT-acupuncture-points.pdf`. The
 validator also checks representative searchable text in each document.
 

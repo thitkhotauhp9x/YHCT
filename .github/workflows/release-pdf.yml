@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build-pdf:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout source
@@ -30,6 +30,7 @@ jobs:
 
       - name: Build both PDFs in Docker
         run: |
+          set -euo pipefail
           docker build --pull -t yhct-pdf:ci .
           mkdir -p build
           docker run --rm \
@@ -39,6 +40,7 @@ jobs:
 
       - name: Validate generated PDFs
         run: |
+          set -euo pipefail
           test -s build/YHCT-main.pdf
           test -s build/YHCT-acupuncture-points.pdf
           file build/YHCT-main.pdf build/YHCT-acupuncture-points.pdf
@@ -60,7 +62,7 @@ jobs:
   publish-release:
     if: startsWith(github.ref, 'refs/tags/')
     needs: build-pdf
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:

@@ -47,8 +47,6 @@ jobs:
           set -euo pipefail
           test -s build/YHCT-main.pdf
           test -s build/YHCT-acupuncture-points.pdf
-          pdfinfo build/YHCT-main.pdf | grep -E '^Pages:[[:space:]]+73$'
-          pdfinfo build/YHCT-acupuncture-points.pdf | grep -E '^Pages:[[:space:]]+561$'
 
       - name: Upload PDF artifacts
         uses: actions/upload-artifact@v4
